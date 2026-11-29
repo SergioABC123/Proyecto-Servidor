@@ -135,7 +135,10 @@ export async function actualizarReporte(req: AuthRequest, res: Response) {
         }
 
         const reporteUpdate: Partial<IReporte> = { estado };
-        const reporteActualizado = await Reporte.findByIdAndUpdate(id, reporteUpdate, { new: true });
+        const reporteActualizado = await Reporte.findByIdAndUpdate(id, reporteUpdate, {
+            new: true,
+            runValidators: true, // aplica el enum de estado; uno inválido cae como error de validación
+        });
 
         return res.json(reporteActualizado);
     } catch (err) {
