@@ -24,12 +24,16 @@ import {
 
 const router = express.Router();
 
+// Si el cliente pide JSON (el front de Angular) se salta la vista y sigue a la ruta del API
+const soloVistas: express.RequestHandler = (req, _res, next) =>
+    req.accepts(['html', 'json']) === 'json' ? next('route') : next();
+
 router.get('/', authOpcionalVistas, mostrarIndex);
 router.get('/login', mostrarLogin);
 router.get('/register', mostrarRegister);
 router.get('/perfil', authMiddlewareVistas, mostrarPerfil);
-router.get('/juegos', mostrarJuegos);
-router.get('/juegos/:id', authOpcionalVistas, mostrarDetalleJuego);
+router.get('/juegos', soloVistas, mostrarJuegos);
+router.get('/juegos/:id', soloVistas, authOpcionalVistas, mostrarDetalleJuego);
 router.get('/grupos', mostrarGrupos);
 router.get('/grupos/:id', authOpcionalVistas, mostrarDetalleGrupo);
 router.get('/logout', logout);
