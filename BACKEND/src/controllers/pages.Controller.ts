@@ -90,7 +90,15 @@ export async function mostrarPerfil(req: AuthRequest, res: Response) {
     }
 }
 
-export async function mostrarJuegos(req: AuthRequest, res: Response) {
+function esPeticionApiJson(req: Request): boolean {
+    return req.accepts(['html', 'json']) === 'json' || Boolean(req.headers.authorization?.startsWith('Bearer '));
+}
+
+export async function mostrarJuegos(req: AuthRequest, res: Response, next: NextFunction) {
+    if (esPeticionApiJson(req)) {
+        return next();
+    }
+
     try {
         const juegos = await Juego.find({ activo: true }).lean();
         res.render('juegos', { juegos, token: req.cookies.token });
@@ -101,6 +109,10 @@ export async function mostrarJuegos(req: AuthRequest, res: Response) {
 }
 
 export async function mostrarDetalleJuego(req: AuthRequest, res: Response, next: NextFunction) {
+    if (esPeticionApiJson(req)) {
+        return next();
+    }
+
     try {
         const { id } = req.params;
 
